@@ -32,10 +32,10 @@ class Ventana:
         self.submit = ttk.Button(actions, text="Generar respuesta", command=self.enviar)
         self.submit.pack(side="right")
 
-        tabs = ttk.Notebook(panel)
-        tabs.pack(fill="both", expand=True)
-        self.answer = self.agregar_pestana(tabs, "Respuesta de Qwen")
-        self.trace = self.agregar_pestana(tabs, "Consulta y ejemplos")
+        self.tabs = ttk.Notebook(panel)
+        self.tabs.pack(fill="both", expand=True)
+        self.answer = self.agregar_pestana(self.tabs, "Respuesta de Qwen")
+        self.trace = self.agregar_pestana(self.tabs, "Consulta y ejemplos")
         self.status = tk.StringVar(value=f"Modelo local {MODEL}")
         ttk.Label(panel, textvariable=self.status).pack(anchor="w", pady=(8, 0))
         self.resultados = Queue()
@@ -62,6 +62,7 @@ class Ventana:
         self.context.state(["disabled"])
         self.mostrar(self.answer, "")
         self.mostrar(self.trace, "")
+        self.tabs.select(0)
         self.status.set("Generando con Qwen. La primera respuesta puede tardar…")
 
         def worker():

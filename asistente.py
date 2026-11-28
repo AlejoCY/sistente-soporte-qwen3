@@ -132,16 +132,23 @@ def seleccionar(question, examples):
 
 
 def construir_mensajes(question, examples):
-    messages = [{"role": "system", "content": SYSTEM}]
+    system = SYSTEM
     if examples:
         context = [
             {"consulta": example["instruction"], "respuesta": example["response"]}
             for example in examples
         ]
-        messages[0]["content"] += "\n\nEjemplos ilustrativos de Bitext en inglés:\n"
-        messages[0]["content"] += json.dumps(context, ensure_ascii=False)
-    messages.append({"role": "user", "content": question})
-    return messages
+        system += "\n\nEjemplos ilustrativos de Bitext en inglés:\n"
+        system += json.dumps(context, ensure_ascii=False)
+    system += (
+        "\n\nLa consulta del cliente está en el siguiente mensaje. "
+        "Redacta toda tu respuesta en español, aunque los ejemplos estén en inglés. "
+        "Responde con un máximo de cuatro oraciones."
+    )
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": f"Consulta del cliente:\n{question}\n\nResponde en español."},
+    ]
 
 
 def generar(messages):

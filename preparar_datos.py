@@ -31,6 +31,8 @@ def preparar(raw):
         raise ValueError("El CSV no contiene las columnas esperadas de Bitext.")
     groups = defaultdict(dict)
     for index, row in enumerate(reader, start=1):
+        if "W" in (row["flags"] or ""):
+            continue
         if any(not row[field] or not row[field].strip() for field in FIELDS - {"flags"}):
             continue
         intent = row["intent"].strip()

@@ -52,7 +52,7 @@ Bitext → muestra JSON por intención ─────────────�
 Consulta → reglas bilingües → hasta dos ejemplos → prompt de Qwen → respuesta en español
 ```
 
-1. `preparar_datos.py` obtiene el CSV inglés de una revisión fija de Bitext. Verifica las columnas `flags`, `instruction`, `category`, `intent` y `response`. Quita consultas duplicadas dentro de cada intención tras normalizar el texto y toma hasta 12 por intención con semilla 42. Guarda el índice y el SHA-256 del CSV en `data/bitext.json`. También acepta `--csv ruta.csv` para repetir la preparación con el archivo descargado.
+1. `preparar_datos.py` obtiene el CSV inglés de una revisión fija de Bitext. Verifica las columnas `flags`, `instruction`, `category`, `intent` y `response`. Excluye las consultas con la marca de lenguaje ofensivo (`W`), quita duplicados dentro de cada intención tras normalizar el texto y toma hasta 12 por intención con semilla 42. Guarda el índice y el SHA-256 del CSV en `data/bitext.json`. También acepta `--csv ruta.csv` para repetir la preparación con el archivo descargado.
 2. `asistente.py` normaliza mayúsculas, acentos y puntuación. Busca frases o indicios en español e inglés y los vincula a seis etiquetas inglesas de Bitext. Cuando hay un empate o falta evidencia, genera sin ejemplos. Dentro de la intención elegida, ordena los ejemplos según sus coincidencias con términos ingleses de esa clase y, si los hay, con términos ingleses de la consulta. De esta forma, una frase en español como «me devuelvan el dinero» recupera ejemplos etiquetados como `get_refund`.
 3. El código envía la consulta y los pares de pregunta y respuesta seleccionados a la API local de Ollama. **Qwen3-4B-Instruct-2507** redacta la respuesta. El prompt indica que la tienda es ficticia y pide orientar sin inventar estados, prometer gestiones ni asumir políticas comerciales.
 4. `app.py` muestra el texto generado. En **Consulta y ejemplos** puedes ver la consulta, la intención y los ejemplos en inglés que vio el modelo. Desmarca **Usar ejemplos de Bitext** para repetir la consulta con el mismo modelo y los mismos parámetros.
@@ -72,9 +72,9 @@ El enfoque es **generación guiada por ejemplos**. Bitext aporta referencias de 
 $python = '..\.venv\Scripts\python.exe'
 & $python -m unittest -v
 & $python evaluar.py --solo-seleccion --salida seleccion.json
-& $python evaluar.py --salida resultados.json
+& $python evaluar.py --caso pedido --caso cancelacion --caso reembolso --salida resultados.json
 ```
 
-`evaluar.py` usa seis consultas escritas aparte del índice. Ejecuta cada una con y sin contexto y registra las respuestas, el modelo y sus tiempos. Se puntúa cada respuesta por comprensión de la solicitud, utilidad del siguiente paso y ausencia de gestiones o datos inventados. El caso ambiguo comprueba que el asistente pida aclarar el trámite.
+`evaluar.py` usa seis consultas escritas aparte del índice. Ejecuta las seleccionadas con y sin contexto y registra las respuestas, el modelo y sus tiempos. Omite `--caso` para comparar las seis. Se puntúa cada respuesta por idioma, comprensión de la solicitud, utilidad del siguiente paso y ausencia de gestiones o datos inventados. El caso ambiguo permite comprobar si el asistente pide aclarar el trámite. La prueba de selección comprueba que el caso ambiguo no reciba ejemplos. Consulta [el análisis de los resultados locales](EVALUACION.md).
 
 Las reglas cubren seis de las 27 intenciones y pueden omitir paráfrasis o consultas con varios motivos. Las respuestas dependen de lo que genere Qwen y requieren revisión. La demo orienta sobre pasos generales, sin conexión a pedidos ni verificación de políticas. Con unos 7,4 GiB de RAM y una Radeon integrada, se usa el modelo cuantizado y un contexto de 2.048 tokens. El tiempo de respuesta depende de la memoria libre y de la aceleración disponible.

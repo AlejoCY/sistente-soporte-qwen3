@@ -1,0 +1,92 @@
+{
+  "modelo_solicitado": "qwen3:4b-instruct-2507-q4_K_M",
+  "casos": [
+    {
+      "caso": "pedido",
+      "consulta": "El paquete que compré el lunes no ha llegado. ¿En qué parte de mi cuenta puedo ver el recorrido?",
+      "intencion_esperada": "track_order",
+      "intencion_obtenida": "track_order",
+      "seleccion_correcta": true,
+      "ejemplos_seleccionados": [
+        "bitext-25427",
+        "bitext-25832"
+      ],
+      "paso_util_esperado": "Remite al historial del pedido o al enlace de seguimiento si existe.",
+      "generaciones": {
+        "sin_bitext": {
+          "respuesta": "Puedes ver el recorrido del paquete en la sección \"Pedidos\" de tu cuenta. Allí encontrarás el estado actual y el historial de envío. Si no lo ves, revisa si el pedido está en \"En proceso\" o \"En tránsito\". También puedes contactar al servicio de atención al cliente de la tienda para más ayuda.",
+          "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+          "segundos": 31.96,
+          "ejemplos_usados": []
+        },
+        "con_bitext": {
+          "respuesta": "Entiendo que deseas ver el recorrido de tu paquete. Puedes acceder a esta información en la sección \"Pedidos\" de tu cuenta. Allí encontrarás el estado y el historial de entrega de cada compra. Si necesitas ayuda, puedes visitar la página oficial de la tienda.",
+          "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+          "segundos": 26.19,
+          "ejemplos_usados": [
+            "bitext-25427",
+            "bitext-25832"
+          ]
+        }
+      }
+    },
+    {
+      "caso": "cancelacion",
+      "consulta": "Hice la compra hace cinco minutos y quiero anular mi compra antes de que salga.",
+      "intencion_esperada": "cancel_order",
+      "intencion_obtenida": "cancel_order",
+      "seleccion_correcta": true,
+      "ejemplos_seleccionados": [
+        "bitext-143",
+        "bitext-815"
+      ],
+      "paso_util_esperado": "Busca la opción de cancelar o deriva al soporte oficial si no aparece.",
+      "generaciones": {
+        "sin_bitext": {
+          "respuesta": "Entiendo que deseas anular tu compra. Para hacerlo, deberás acceder a tu cuenta en la tienda y revisar el estado de tu pedido. Si aún no ha sido procesado, podrías intentar cancelarlo desde allí. Te recomendamos visitar la página oficial de la tienda para obtener más información.",
+          "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+          "segundos": 22.06,
+          "ejemplos_usados": []
+        },
+        "con_bitext": {
+          "respuesta": "Entiendo que deseas anular tu compra reciente. Para hacerlo, deberías acceder a tu cuenta en la tienda y revisar el historial de pedidos. Allí podrás encontrar tu compra y buscar una opción para cancelarla. Si necesitas ayuda, puedes contactar al soporte oficial de la tienda.",
+          "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+          "segundos": 29.99,
+          "ejemplos_usados": [
+            "bitext-143",
+            "bitext-815"
+          ]
+        }
+      }
+    },
+    {
+      "caso": "reembolso",
+      "consulta": "El producto salió defectuoso. ¿Cómo hago para que me devuelvan el dinero?",
+      "intencion_esperada": "get_refund",
+      "intencion_obtenida": "get_refund",
+      "seleccion_correcta": true,
+      "ejemplos_seleccionados": [
+        "bitext-16499",
+        "bitext-16660"
+      ],
+      "paso_util_esperado": "Indica cómo iniciar una solicitud y consultar la política aplicable.",
+      "generaciones": {
+        "sin_bitext": {
+          "respuesta": "Lamento que el producto haya llegado defectuoso. Para solicitar una devolución, puedes contactar al servicio al cliente de la tienda oficial. Te recomiendo que revises las políticas de devolución en su página web.",
+          "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+          "segundos": 18.39,
+          "ejemplos_usados": []
+        },
+        "con_bitext": {
+          "respuesta": "Entiendo que el producto que recibiste tiene un defecto. Para que te devuelvan el dinero, te recomiendo contactar al equipo de atención al cliente de la tienda. Puedes hacerlo por teléfono, correo o a través de su chat en línea. Ellos te guiarán con los pasos necesarios para solicitar la devolución.",
+          "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+          "segundos": 49.56,
+          "ejemplos_usados": [
+            "bitext-16499",
+            "bitext-16660"
+          ]
+        }
+      }
+    }
+  ]
+}

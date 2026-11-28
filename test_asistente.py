@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
-from asistente import AsistenteError, construir_mensajes, generar, inferir_intencion, responder
+from asistente import SYSTEM, AsistenteError, construir_mensajes, generar, inferir_intencion, responder
 
 
 class AsistenteTest(unittest.TestCase):
@@ -24,9 +24,13 @@ class AsistenteTest(unittest.TestCase):
         baseline = construir_mensajes(question, [])
         enriched = construir_mensajes(question, [example])
         self.assertEqual(baseline[1], enriched[1])
-        self.assertTrue(enriched[0]["content"].startswith(baseline[0]["content"]))
+        self.assertEqual(enriched[0]["content"].split("\n\n")[0], SYSTEM)
         self.assertIn("An example", enriched[0]["content"])
         self.assertIn("An answer", enriched[0]["content"])
+        self.assertEqual(
+            enriched[0]["content"].split("\n\n")[-1],
+            baseline[0]["content"].split("\n\n")[-1],
+        )
 
     @patch("asistente.cargar_ejemplos")
     @patch("asistente.generar", return_value=("Respuesta", "qwen"))

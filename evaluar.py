@@ -28,12 +28,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--solo-seleccion", action="store_true")
     parser.add_argument("--salida", type=Path, default=Path("resultados.json"))
+    parser.add_argument(
+        "--caso", action="append", choices=[case[0] for case in CASOS],
+        help="Ejecutar solo este caso. Se puede repetir.",
+    )
     args = parser.parse_args()
 
     examples = cargar_ejemplos()
     report = {"modelo_solicitado": MODEL, "casos": []}
     failures = 0
-    for name, question, expected, criterion in CASOS:
+    cases = (case for case in CASOS if not args.caso or case[0] in args.caso)
+    for name, question, expected, criterion in cases:
         intent, selected = seleccionar(question, examples)
         record = {
             "caso": name,
