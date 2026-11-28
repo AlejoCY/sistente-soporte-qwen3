@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 
 DATA_PATH = Path(__file__).resolve().parent / "data" / "bitext.json"
-MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+MODEL = "qwen3:8b-q4_K_M"
 CHAT_URL = "http://127.0.0.1:11434/api/chat"
 MAX_QUESTION = 1000
 SYSTEM = (
@@ -156,6 +156,7 @@ def generar(messages):
         "model": MODEL,
         "messages": messages,
         "stream": False,
+        "think": False,
         "options": {"num_ctx": 2048, "num_predict": 256, "temperature": 0, "seed": 42},
     }
     request = Request(
@@ -170,6 +171,16 @@ def generar(messages):
             raise AsistenteError(f"Qwen no está disponible. Ejecuta ollama pull {MODEL}.") from error
         if error.code in (401, 403):
             raise AsistenteError("Ollama rechazó el acceso a la API local.") from error
+        if error.code == 500:
+            try:
+                detail = json.loads(error.read(4096)).get("error")
+            except (AttributeError, OSError, ValueError):
+                detail = None
+            if isinstance(detail, str) and detail:
+                message = f"Ollama no pudo ejecutar {MODEL}. {detail}"
+                if "memory" in detail.lower():
+                    message += " Libera memoria o usa un equipo con más RAM disponible."
+                raise AsistenteError(message) from error
         raise AsistenteError(f"Ollama devolvió el error HTTP {error.code}.") from error
     except (URLError, OSError) as error:
         raise AsistenteError(

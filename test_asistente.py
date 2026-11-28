@@ -1,8 +1,13 @@
+from io import BytesIO
+import json
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
-from asistente import SYSTEM, AsistenteError, construir_mensajes, generar, inferir_intencion, responder
+from asistente import (
+    SYSTEM, AsistenteError, construir_mensajes, generar,
+    inferir_intencion, responder,
+)
 
 
 class AsistenteTest(unittest.TestCase):
@@ -42,12 +47,32 @@ class AsistenteTest(unittest.TestCase):
         generate.assert_called_once_with(construir_mensajes("¿Dónde está mi pedido?", []))
 
     @patch("asistente.urlopen")
+    def test_qwen_8b_se_envia_sin_modo_de_razonamiento(self, open_url):
+        model = "qwen3:8b-q4_K_M"
+        data = {"message": {"content": "Respuesta de prueba"}, "model": model}
+        open_url.return_value = BytesIO(json.dumps(data).encode("utf-8"))
+
+        result = responder("¿Dónde está mi pedido?", usar_bitext=False)
+
+        self.assertEqual(result.modelo, model)
+        request = json.loads(open_url.call_args.args[0].data)
+        self.assertEqual(request["model"], model)
+        self.assertIs(request["think"], False)
+
+    @patch("asistente.urlopen")
     def test_mensajes_de_error_de_ollama(self, open_url):
         open_url.side_effect = URLError("conexión rechazada")
         with self.assertRaisesRegex(AsistenteError, "Ollama no respondió"):
             generar([])
         open_url.side_effect = HTTPError("local", 404, "not found", {}, None)
-        with self.assertRaisesRegex(AsistenteError, "ollama pull"):
+        with self.assertRaisesRegex(AsistenteError, "ollama pull qwen3:8b-q4_K_M"):
+            generar([])
+
+    @patch("asistente.urlopen")
+    def test_error_de_memoria_explica_como_continuar(self, open_url):
+        body = BytesIO(b'{"error": "model requires more system memory"}')
+        open_url.side_effect = HTTPError("local", 500, "not enough memory", {}, body)
+        with self.assertRaisesRegex(AsistenteError, "Libera memoria o usa un equipo con más RAM"):
             generar([])
 
     def test_rechaza_consulta_vacia(self):

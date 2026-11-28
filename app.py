@@ -106,7 +106,7 @@ class Ventana:
 
         modelo = tk.Frame(cabecera, background=CABECERA)
         modelo.pack(side="right")
-        tk.Label(modelo, text="Qwen3-4B-Instruct-2507", background=CABECERA,
+        tk.Label(modelo, text="Qwen3-8B", background=CABECERA,
                  foreground=PANEL, font=(TIPOGRAFIA, 11, "bold")).pack(anchor="e")
         tk.Label(modelo, text="Ejecución local con Ollama", background=CABECERA,
                  foreground="#c2d3eb", font=(TIPOGRAFIA, 10)).pack(anchor="e")
