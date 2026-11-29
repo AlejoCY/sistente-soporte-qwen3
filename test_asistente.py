@@ -5,7 +5,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 from asistente import (
-    SYSTEM, AsistenteError, construir_mensajes, generar,
+    CHAT_TIMEOUT, SYSTEM, AsistenteError, construir_mensajes, generar,
     inferir_intencion, responder,
 )
 
@@ -73,6 +73,11 @@ class AsistenteTest(unittest.TestCase):
         body = BytesIO(b'{"error": "model requires more system memory"}')
         open_url.side_effect = HTTPError("local", 500, "not enough memory", {}, body)
         with self.assertRaisesRegex(AsistenteError, "Libera memoria o usa un equipo con más RAM"):
+            generar([])
+
+    @patch("asistente.urlopen", side_effect=TimeoutError)
+    def test_tiempo_agotado_se_distingue_de_falta_de_conexion(self, open_url):
+        with self.assertRaisesRegex(AsistenteError, f"{CHAT_TIMEOUT} segundos"):
             generar([])
 
     def test_rechaza_consulta_vacia(self):

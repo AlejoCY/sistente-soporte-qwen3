@@ -230,7 +230,7 @@ class Ventana:
         self.mostrar(self.answer, "Qwen está redactando la respuesta…", "ayuda")
         self.mostrar(self.trace, "La consulta está en curso.", "ayuda")
         self.estado.configure(style="Estado.TLabel")
-        self.status.set("Generando con Qwen. Puede tardar cerca de un minuto.")
+        self.status.set("Generando con Qwen3-8B. El tiempo depende del equipo.")
 
         def worker():
             try:

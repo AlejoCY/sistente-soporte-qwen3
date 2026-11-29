@@ -32,7 +32,7 @@ ollama list
 & '..\.venv\Scripts\python.exe' app.py
 ```
 
-Cuando el índice y los pesos están en disco, puedes ejecutar la demo sin conexión a Internet. Si la interfaz indica que falta el índice, ejecuta `preparar_datos.py`. Si hay un error de conexión, abre Ollama y verifica la URL de versión. Si Qwen figura como ausente, verifica la etiqueta exacta con `ollama list`. Si Ollama informa falta de memoria, libera recursos o usa otro equipo con más RAM disponible.
+Cuando el índice y los pesos están en disco, puedes ejecutar la demo sin conexión a Internet. Si la interfaz indica que falta el índice, ejecuta `preparar_datos.py`. Si hay un error de conexión, abre Ollama y verifica la URL de versión. Si Qwen figura como ausente, verifica la etiqueta exacta con `ollama list`. Si falta memoria o se agota el tiempo de espera, prueba en un equipo con más RAM disponible o con aceleración compatible.
 
 ### Ejecutar desde PyCharm
 
@@ -74,6 +74,6 @@ $python = '..\.venv\Scripts\python.exe'
 & $python evaluar.py --caso pedido --caso cancelacion --caso reembolso --salida resultados.json
 ```
 
-`evaluar.py` usa seis consultas escritas aparte del índice. Ejecuta las seleccionadas con y sin contexto y registra las respuestas, el modelo y sus tiempos. Omite `--caso` para comparar las seis. Se puntúa cada respuesta por idioma, comprensión de la solicitud, utilidad del siguiente paso y ausencia de gestiones o datos inventados. El caso ambiguo permite comprobar si el asistente pide aclarar el trámite. La prueba de selección comprueba que el caso ambiguo no reciba ejemplos. Consulta [el análisis de los resultados locales](EVALUACION.md).
+`evaluar.py` usa seis consultas escritas aparte del índice. Ejecuta las seleccionadas con y sin contexto y registra las respuestas, el modelo y sus tiempos. Omite `--caso` para comparar las seis. Se puntúa cada respuesta por idioma, comprensión de la solicitud, utilidad del siguiente paso y ausencia de gestiones o datos inventados. El caso ambiguo permite comprobar si el asistente pide aclarar el trámite. La prueba de selección comprueba que el caso ambiguo no reciba ejemplos. El informe separa [el piloto de Qwen3-8B](EVALUACION.md#prueba-de-qwen3-8b) de las mediciones previas con el modelo de 4B.
 
 Las reglas cubren seis de las 27 intenciones y pueden omitir paráfrasis o consultas con varios motivos. Las respuestas dependen de lo que genere Qwen y requieren revisión. La demo orienta sobre pasos generales, sin conexión a pedidos ni verificación de políticas. La aplicación configura un contexto de 2.048 tokens. El tiempo de respuesta depende de la memoria libre y de la aceleración disponible.

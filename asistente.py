@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 DATA_PATH = Path(__file__).resolve().parent / "data" / "bitext.json"
 MODEL = "qwen3:8b-q4_K_M"
 CHAT_URL = "http://127.0.0.1:11434/api/chat"
+CHAT_TIMEOUT = 240
 MAX_QUESTION = 1000
 SYSTEM = (
     "Eres un asistente de soporte para una tienda ficticia. Responde en español "
@@ -164,7 +165,7 @@ def generar(messages):
         headers={"Content-Type": "application/json"},
     )
     try:
-        with urlopen(request, timeout=240) as connection:
+        with urlopen(request, timeout=CHAT_TIMEOUT) as connection:
             result = json.load(connection)
     except HTTPError as error:
         if error.code == 404:
@@ -182,6 +183,11 @@ def generar(messages):
                     message += " Libera memoria o usa un equipo con más RAM disponible."
                 raise AsistenteError(message) from error
         raise AsistenteError(f"Ollama devolvió el error HTTP {error.code}.") from error
+    except TimeoutError as error:
+        raise AsistenteError(
+            f"Qwen3-8B no completó la respuesta en {CHAT_TIMEOUT} segundos. "
+            "Prueba en un equipo con más memoria disponible o con aceleración compatible."
+        ) from error
     except (URLError, OSError) as error:
         raise AsistenteError(
             "Ollama no respondió. Abre Ollama en Windows y comprueba el servicio "
